@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DropReal — Sistema de Marca</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET & BASE ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #0A0A0A;
+  color: #E8E4DC;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── TOKENS ─── */
+:root {
+  --gold: #F5C842;
+  --gold-dim: rgba(245,200,66,0.15);
+  --gold-border: rgba(245,200,66,0.3);
+  --bg0: #0A0A0A;
+  --bg1: #111111;
+  --bg2: #1A1A1A;
+  --bg3: #222222;
+  --bg4: #2A2A2A;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text1: #E8E4DC;
+  --text2: #8A877E;
+  --text3: #4A4845;
+  --red: #E05252;
+  --red-bg: rgba(224,82,82,0.1);
+  --red-border: rgba(224,82,82,0.25);
+  --green: #52C97A;
+  --green-bg: rgba(82,201,122,0.1);
+  --green-border: rgba(82,201,122,0.25);
+  --blue: #5294E0;
+  --blue-bg: rgba(82,148,224,0.1);
+  --blue-border: rgba(82,148,224,0.25);
+  --amber: #E09B52;
+  --amber-bg: rgba(224,155,82,0.1);
+  --amber-border: rgba(224,155,82,0.25);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg1); }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* ─── LAYOUT ─── */
+.shell { display: flex; flex-direction: column; height: 100vh; }
+
+/* ─── TOPBAR ─── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 52px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; z-index: 100;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 20px; height: 20px; position: relative; flex-shrink: 0; }
+.logo-mark span {
+  position: absolute; width: 10px; height: 10px; background: var(--gold);
+}
+.logo-mark span:nth-child(1) { top: 0; left: 0; }
+.logo-mark span:nth-child(2) { bottom: 0; left: 0; opacity: .6; }
+.logo-name { font-size: 14px; font-weight: 600; color: var(--text1); letter-spacing: .02em; }
+.logo-sub { font-size: 10px; color: var(--text3); letter-spacing: .08em; text-transform: uppercase; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.dot-on { background: var(--green); }
+.dot-off { background: var(--red); }
+
+/* ─── MAIN AREA ─── */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 200px; flex-shrink: 0;
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+.nav-section-label {
+  font-size: 9px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .1em;
+  padding: 4px 8px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: var(--radius);
+  font-size: 12px; color: var(--text2);
+  cursor: pointer; transition: all .12s;
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text1); }
+.nav-item.active {
+  background: var(--gold-dim); color: var(--gold);
+  border-color: var(--gold-border);
+}
+.nav-icon {
+  width: 16px; height: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.nav-icon svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ─── CONTENT AREA ─── */
+.content { flex: 1; overflow-y: auto; padding: 20px; background: var(--bg0); }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── TYPOGRAPHY ─── */
+.page-title { font-size: 18px; font-weight: 600; color: var(--text1); margin-bottom: 4px; }
+.page-sub { font-size: 12px; color: var(--text2); margin-bottom: 20px; }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 10px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .1em;
+  margin-bottom: 12px;
+}
+.card-accent { border-color: var(--gold-border); }
+
+/* ─── GRID LAYOUTS ─── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+
+/* ─── STAT CARDS ─── */
+.stat-card {
+  background: var(--bg2); border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+}
+.stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.stat-value { font-size: 26px; font-weight: 600; color: var(--gold); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+/* ─── BADGES / PILLS ─── */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 500; padding: 3px 8px;
+  border-radius: 4px; border: 1px solid;
+}
+.badge-gold { background: var(--gold-dim); color: var(--gold); border-color: var(--gold-border); }
+.badge-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+.badge-green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+.badge-muted { background: var(--bg3); color: var(--text3); border-color: var(--border); }
+
+/* ─── TABLE ROWS ─── */
+.data-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.data-row:last-child { border-bottom: none; padding-bottom: 0; }
+.data-row-name { font-size: 13px; font-weight: 500; color: var(--text1); }
+.data-row-meta { font-size: 11px; color: var(--text2); flex: 1; padding: 0 12px; }
+
+/* ─── TAGS ─── */
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text2); font-size: 11px; padding: 4px 10px; border-radius: 4px;
+}
+.tag-gold { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+
+/* ─── PROGRESS BARS ─── */
+.progress-wrap { margin-bottom: 14px; }
+.progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.progress-label { font-size: 12px; font-weight: 500; color: var(--text1); }
+.progress-pct { font-size: 12px; font-weight: 600; color: var(--gold); }
+.progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width .5s ease; }
+
+/* ─── CHECKLIST ─── */
+.checklist { display: flex; flex-direction: column; gap: 6px; padding-left: 12px; border-left: 2px solid var(--border); margin-top: 8px; }
+.check-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.check-item:hover .checkbox { border-color: var(--gold); }
+.checkbox {
+  width: 14px; height: 14px; border: 1.5px solid var(--border2);
+  border-radius: 3px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.checkbox.checked { background: var(--gold); border-color: var(--gold); }
+.checkbox.checked::after {
+  content: ''; width: 6px; height: 4px;
+  border-left: 1.5px solid #000; border-bottom: 1.5px solid #000;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.check-text { font-size: 11px; color: var(--text2); line-height: 1.4; }
+.check-text.done { text-decoration: line-through; color: var(--text3); }
+
+/* ─── TODO ITEMS ─── */
+.todo-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.todo-item:last-child { border-bottom: none; padding-bottom: 0; }
+.todo-num { font-size: 10px; color: var(--text3); font-weight: 600; min-width: 22px; font-family: 'DM Mono', monospace; padding-top: 2px; }
+.todo-body { flex: 1; }
+.todo-title { font-size: 12px; color: var(--text1); margin-bottom: 3px; font-weight: 500; }
+.todo-area { font-size: 10px; color: var(--text3); }
+.todo-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+
+/* ─── SWOT ─── */
+.swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.swot-cell { padding: 12px 14px; border-radius: var(--radius); border: 1px solid; }
+.swot-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 6px; }
+.swot-text { font-size: 11px; color: var(--text2); line-height: 1.65; }
+.swot-s { background: var(--green-bg); border-color: var(--green-border); }
+.swot-s .swot-label { color: var(--green); }
+.swot-w { background: var(--red-bg); border-color: var(--red-border); }
+.swot-w .swot-label { color: var(--red); }
+.swot-o { background: var(--blue-bg); border-color: var(--blue-border); }
+.swot-o .swot-label { color: var(--blue); }
+.swot-t { background: var(--amber-bg); border-color: var(--amber-border); }
+.swot-t .swot-label { color: var(--amber); }
+
+/* ─── GOLDEN CIRCLE ─── */
+.gc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.gc-cell { padding: 14px; }
+.gc-cell:not(:last-child) { border-right: 1px solid var(--border); }
+.gc-cell:nth-child(1) { background: rgba(245,200,66,.12); }
+.gc-cell:nth-child(2) { background: rgba(245,200,66,.07); }
+.gc-cell:nth-child(3) { background: rgba(245,200,66,.03); }
+.gc-label { font-size: 9px; color: var(--gold); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; }
+.gc-heading { font-size: 12px; font-weight: 600; color: var(--text1); margin-bottom: 5px; }
+.gc-text { font-size: 11px; color: var(--text2); line-height: 1.55; }
+
+/* ─── TONE SLIDER ─── */
+.tone-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.tone-label { font-size: 11px; color: var(--text2); min-width: 80px; }
+.tone-label.right { text-align: right; }
+.tone-track { flex: 1; height: 3px; background: var(--bg3); border-radius: 2px; position: relative; border: 1px solid var(--border); }
+.tone-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); border: 2px solid var(--bg1); position: absolute; top: -4px; transform: translateX(-50%); }
+
+/* ─── ARCH CARDS ─── */
+.arch-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.arch-card {
+  flex: 1; padding: 14px; border-radius: var(--radius);
+  border: 1px solid var(--gold-border); background: var(--gold-dim);
+}
+.arch-card-name { font-size: 13px; font-weight: 600; color: var(--gold); margin-bottom: 4px; }
+.arch-card-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.arch-card-ref { font-size: 10px; color: var(--text3); margin-top: 6px; }
+
+/* ─── CALENDAR ─── */
+.cal-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+.cal-day-label { font-size: 10px; color: var(--text3); text-align: center; padding: 4px 0; font-weight: 500; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-day {
+  min-height: 56px; background: var(--bg2); border-radius: 6px;
+  padding: 6px; border: 1px solid var(--border); cursor: pointer;
+  transition: border-color .12s;
+}
+.cal-day:hover { border-color: var(--border2); }
+.cal-day.today { border-color: rgba(245,200,66,.4); background: var(--gold-dim); }
+.cal-day.has-content { border-color: var(--green-border); background: var(--green-bg); }
+.cal-day-num { font-size: 10px; color: var(--text2); font-weight: 600; font-family: 'DM Mono', monospace; }
+.cal-dots { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+.cal-dot.inst { background: var(--green); }
+.cal-dot.li { background: var(--blue); }
+.cal-dot.blog { background: var(--amber); }
+.cal-detail {
+  margin-top: 10px; padding: 10px 12px;
+  background: var(--gold-dim); border: 1px solid var(--gold-border);
+  border-radius: var(--radius); font-size: 12px; color: var(--text1);
+  display: none;
+}
+.cal-detail.show { display: block; }
+.cal-detail-date { font-size: 10px; color: var(--gold); font-weight: 600; margin-bottom: 4px; }
+.cal-legend { display: flex; gap: 16px; margin-bottom: 10px; flex-wrap: wrap; }
+.cal-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+
+/* ─── CONTENT GENERATOR ─── */
+.gen-selectors { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.selector-group { display: flex; flex-direction: column; gap: 5px; }
+.selector-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.selector-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+.sel-btn {
+  padding: 6px 12px; border-radius: 5px; font-size: 11px; font-weight: 500;
+  border: 1px solid var(--border); background: var(--bg2); color: var(--text2);
+  cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .12s;
+}
+.sel-btn:hover { border-color: var(--border2); color: var(--text1); }
+.sel-btn.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+
+.gen-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.gen-input {
+  flex: 1; background: var(--bg2); border: 1px solid var(--border);
+  color: var(--text1); font-size: 12px; padding: 9px 12px;
+  border-radius: var(--radius); font-family: 'DM Sans', sans-serif; outline: none;
+  transition: border-color .15s;
+}
+.gen-input:focus { border-color: var(--gold-border); }
+.gen-input::placeholder { color: var(--text3); }
+.btn-gold {
+  background: var(--gold); color: #000; border: none;
+  padding: 9px 16px; border-radius: var(--radius);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  transition: opacity .15s;
+}
+.btn-gold:hover { opacity: .88; }
+.btn-gold:active { transform: scale(.98); }
+.btn-outline {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border); padding: 7px 12px;
+  border-radius: var(--radius); font-size: 11px; font-weight: 500;
+  cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all .12s;
+}
+.btn-outline:hover { border-color: var(--border2); color: var(--text1); }
+
+.gen-output {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+  min-height: 100px; font-size: 12px; color: var(--text1);
+  line-height: 1.7; white-space: pre-wrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.gen-output.placeholder { color: var(--text3); font-style: italic; }
+.gen-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ─── CHAT ─── */
+.chat-window {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px;
+  height: 280px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+  margin-bottom: 10px;
+}
+.chat-msg { max-width: 88%; }
+.chat-msg.bot { align-self: flex-start; }
+.chat-msg.user { align-self: flex-end; }
+.chat-bubble {
+  padding: 9px 12px; border-radius: 8px;
+  font-size: 12px; line-height: 1.6;
+}
+.chat-msg.bot .chat-bubble {
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text1);
+}
+.chat-msg.user .chat-bubble {
+  background: var(--gold-dim); border: 1px solid var(--gold-border);
+  color: var(--text1);
+}
+.chat-sender { font-size: 9px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+.chat-msg.bot .chat-sender { color: var(--gold); }
+.chat-msg.user .chat-sender { color: var(--text3); }
+.chat-input-row { display: flex; gap: 8px; }
+.quick-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.quick-btn {
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--text2); font-size: 10px; font-weight: 500;
+  padding: 5px 10px; border-radius: 5px; cursor: pointer;
+  font-family: 'DM Sans', sans-serif; transition: all .12s;
+}
+.quick-btn:hover { border-color: var(--gold-border); color: var(--gold); background: var(--gold-dim); }
+
+/* ─── TYPING INDICATOR ─── */
+.typing-indicator { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.typing-dot {
+  width: 6px; height: 6px; background: var(--gold);
+  border-radius: 50%; animation: pulse .9s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: .15s; }
+.typing-dot:nth-child(3) { animation-delay: .3s; }
+@keyframes pulse { 0%,60%,100%{transform:translateY(0);opacity:.4} 30%{transform:translateY(-4px);opacity:1} }
+
+/* ─── ALERT ITEMS ─── */
+.alert-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius);
+  border: 1px solid; margin-bottom: 8px;
+}
+.alert-item:last-child { margin-bottom: 0; }
+.alert-item.alert-red { background: var(--red-bg); border-color: var(--red-border); }
+.alert-item.alert-amber { background: var(--amber-bg); border-color: var(--amber-border); }
+.alert-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+.alert-item.alert-red .alert-dot { background: var(--red); }
+.alert-item.alert-amber .alert-dot { background: var(--amber); }
+.alert-text { font-size: 11px; line-height: 1.5; }
+.alert-item.alert-red .alert-text { color: var(--red); }
+.alert-item.alert-amber .alert-text { color: var(--amber); }
+
+/* ─── NEXT ACTIONS ─── */
+.action-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.action-item:last-child { border-bottom: none; }
+.action-num {
+  width: 22px; height: 22px; border-radius: 5px;
+  background: var(--gold-dim); border: 1px solid var(--gold-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--gold); flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.action-text { font-size: 12px; color: var(--text1); }
+
+/* ─── CHANNELS TABLE ─── */
+.channel-table { width: 100%; }
+.channel-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.channel-row:last-child { border-bottom: none; }
+.channel-name { font-size: 12px; font-weight: 600; color: var(--text1); min-width: 100px; }
+.channel-info { flex: 1; font-size: 11px; color: var(--text2); }
+.channel-freq { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; min-width: 70px; text-align: right; }
+
+/* ─── DIVIDER ─── */
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 640px) {
+  .sidebar { display: none; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .gc-grid { grid-template-columns: 1fr; }
+  .arch-row { flex-direction: column; }
+  .swot-grid { grid-template-columns: 1fr; }
+  .gen-selectors { flex-direction: column; }
+}
+
+/* ─── UTILITY ─── */
+.mt4 { margin-top: 4px; } .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+.flex { display: flex; } .flex-between { display: flex; justify-content: space-between; align-items: center; }
+.gap8 { gap: 8px; } .gap12 { gap: 12px; }
+.text-muted { font-size: 11px; color: var(--text2); }
+.text-xs { font-size: 10px; }
+.mono { font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+
+<!-- ── APP SHELL ── -->
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-mark"><span></span><span></span></div>
+      <div>
+        <div class="logo-name">DropReal</div>
+        <div class="logo-sub">Cybersecurity &amp; Compliance</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-gold">Sistema de Marca 2026</span>
+      <span id="api-label">IA desativada</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="nav-section-label">Visão</div>
+      <div class="nav-item active" onclick="goPage('home', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></div>
+        Visão geral
+      </div>
+
+      <div class="nav-section-label" style="margin-top:8px">Marca</div>
+      <div class="nav-item" onclick="goPage('identidade', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></div>
+        Identidade
+      </div>
+      <div class="nav-item" onclick="goPage('swot', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg></div>
+        SWOT
+      </div>
+      <div class="nav-item" onclick="goPage('arquetipos', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><polygon points="8,2 14,14 2,14"/></svg></div>
+        Arquétipos
+      </div>
+
+      <div class="nav-section-label" style="margin-top:8px">Operacional</div>
+      <div class="nav-item" onclick="goPage('canais', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h8M2 12h10"/></svg></div>
+        Canais
+      </div>
+      <div class="nav-item" onclick="goPage('conteudo', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="10" rx="2"/><path d="M5 14h6M8 11v3"/></svg></div>
+        Conteúdo
+      </div>
+      <div class="nav-item" onclick="goPage('calendario', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="12" rx="2"/><path d="M5 1v4M11 1v4M1 7h14"/></svg></div>
+        Calendário
+      </div>
+
+      <div class="nav-section-label" style="margin-top:8px">Gestão</div>
+      <div class="nav-item" onclick="goPage('todo', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/><circle cx="13" cy="12" r="2"/></svg></div>
+        To Do
+      </div>
+      <div class="nav-item" onclick="goPage('okr', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><path d="M2 12h3v2H2zM7 8h3v6H7zM12 4h3v10h-3z"/></svg></div>
+        OKRs
+      </div>
+      <div class="nav-item" onclick="goPage('agente', this)">
+        <div class="nav-icon"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5 9s1 2 3 2 3-2 3-2M6 6h.01M10 6h.01"/></svg></div>
+        Agente IA
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content" id="content">
+
+      <!-- ── HOME ── -->
+      <div class="page active" id="page-home">
+        <div class="page-title">Visão geral</div>
+        <div class="page-sub">Status atual da marca e próximas ações prioritárias</div>
+
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="stat-label">Tarefas abertas</div>
+            <div class="stat-value" id="s-abertas">11</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Progresso geral</div>
+            <div class="stat-value" id="s-pct">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Canais ativos</div>
+            <div class="stat-value">2</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Objetivos macro</div>
+            <div class="stat-value">3</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Alertas críticos</div>
+            <div class="alert-item alert-red">
+              <div class="alert-dot"></div>
+              <div class="alert-text">Sem postura corporativa percebida pelo mercado. Ação imediata necessária.</div>
+            </div>
+            <div class="alert-item alert-red">
+              <div class="alert-dot"></div>
+              <div class="alert-text">Ausência de fee mensal recorrente — fluxo financeiro instável.</div>
+            </div>
+            <div class="alert-item alert-amber">
+              <div class="alert-dot"></div>
+              <div class="alert-text">Instagram em andamento, mas sem plano estruturado por canal.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Próximas ações</div>
+            <div class="action-item"><div class="action-num">1</div><div class="action-text">Finalizar Guia de Comunicação com cliente</div></div>
+            <div class="action-item"><div class="action-num">2</div><div class="action-text">Criar calendário editorial — 90 dias</div></div>
+            <div class="action-item"><div class="action-num">3</div><div class="action-text">Definir modelo de fee mensal e pacotes</div></div>
+            <div class="action-item"><div class="action-num">4</div><div class="action-text">Mapear prospects em Agronegócio e Civil</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Progresso dos objetivos</div>
+          <div id="home-bars"></div>
+        </div>
+      </div>
+
+      <!-- ── IDENTIDADE ── -->
+      <div class="page" id="page-identidade">
+        <div class="page-title">Identidade da marca</div>
+        <div class="page-sub">Propósito, posicionamento e tom de comunicação</div>
+
+        <div class="card card-accent">
+          <div class="card-title">Golden circle — propósito</div>
+          <div class="gc-grid">
+            <div class="gc-cell">
+              <div class="gc-label">Por quê</div>
+              <div class="gc-heading">Propósito</div>
+              <div class="gc-text">Levar tranquilidade na execução de eventos e ações para marcas.</div>
+            </div>
+            <div class="gc-cell">
+              <div class="gc-label">Como</div>
+              <div class="gc-heading">Processo</div>
+              <div class="gc-text">Criação, planejamento e execução de eventos e ações de ponta a ponta.</div>
+            </div>
+            <div class="gc-cell">
+              <div class="gc-label">O quê</div>
+              <div class="gc-heading">Resultado</div>
+              <div class="gc-text">Entregamos experiência completa de ponta a ponta.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Tom de comunicação</div>
+            <div class="data-row"><div class="data-row-name">Pessoa verbal</div><span class="badge badge-muted">A UP Time</span></div>
+            <div class="data-row"><div class="data-row-name">Com o público</div><span class="badge badge-muted">Você — humanizado</span></div>
+            <div class="data-row"><div class="data-row-name">Assinatura de gênero</div><span class="badge badge-muted">A UP Time</span></div>
+            <div class="data-row"><div class="data-row-name">Formalidade</div><span class="badge badge-muted">2 / 5</span></div>
+            <div class="data-row" style="border-bottom:none"><div class="data-row-name">Praça</div><span class="badge badge-muted">SP, RJ → RS</span></div>
+
+            <div class="divider"></div>
+            <div class="card-title">Personalidade</div>
+            <div class="tone-row"><span class="tone-label">Tradicional</span><div class="tone-track"><div class="tone-thumb" style="left:35%"></div></div><span class="tone-label right">Inovador</span></div>
+            <div class="tone-row"><span class="tone-label">Sério</span><div class="tone-track"><div class="tone-thumb" style="left:45%"></div></div><span class="tone-label right">Descontraído</span></div>
+            <div class="tone-row"><span class="tone-label">Formal</span><div class="tone-track"><div class="tone-thumb" style="left:40%"></div></div><span class="tone-label right">Informal</span></div>
+            <div class="tone-row"><span class="tone-label">Técnico</span><div class="tone-track"><div class="tone-thumb" style="left:55%"></div></div><span class="tone-label right">Popular</span></div>
+            <div class="tone-row"><span class="tone-label">Racional</span><div class="tone-track"><div class="tone-thumb" style="left:50%"></div></div><span class="tone-label right">Emocional</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Benefícios emocionais</div>
+            <div class="tags">
+              <span class="tag tag-gold">Confiança</span>
+              <span class="tag tag-gold">Segurança</span>
+              <span class="tag tag-gold">Tranquilidade</span>
+              <span class="tag">Robustez</span>
+              <span class="tag">Parceria além do Job</span>
+            </div>
+            <div class="divider"></div>
+            <div class="card-title">Benefícios funcionais</div>
+            <div class="tags">
+              <span class="tag">Expertise</span>
+              <span class="tag">Capilaridade</span>
+              <span class="tag">Credibilidade</span>
+              <span class="tag">Entrega com excelência</span>
+              <span class="tag">Atendimento consultivo</span>
+              <span class="tag">Grandes marcas nacionais</span>
+            </div>
+            <div class="divider"></div>
+            <div class="card-title">Palavras-chave da marca</div>
+            <div class="tags">
+              <span class="tag tag-gold">Atendimento consultivo</span>
+              <span class="tag tag-gold">Parceria além do Job</span>
+              <span class="tag">Robustez</span>
+              <span class="tag">Prestativa</span>
+              <span class="tag">Agilidade</span>
+              <span class="tag">Capilaridade</span>
+              <span class="tag">Credibilidade</span>
+              <span class="tag">Experiência de mercado</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SWOT ── -->
+      <div class="page" id="page-swot">
+        <div class="page-title">Matriz SWOT</div>
+        <div class="page-sub">Fatores internos e externos que afetam a marca</div>
+        <div class="swot-grid">
+          <div class="swot-cell swot-s">
+            <div class="swot-label">Forças — interno positivo</div>
+            <div class="swot-text">Comprometimento de entrega<br>Experiência de mercado<br>Expertise reconhecida<br>Percebida como parceira do cliente<br>Entrega além do esperado<br>Processos de execução bem definidos<br>Atende grandes marcas nacionais<br>Capilaridade de atendimento</div>
+          </div>
+          <div class="swot-cell swot-w">
+            <div class="swot-label">Fraquezas — interno negativo</div>
+            <div class="swot-text">Falta de planejamento interno<br>Falta de postura corporativa<br>Equipe operacional por job, sem fixação<br>Falta de fluxo financeiro<br>Sem recorrência de fee mensal com clientes</div>
+          </div>
+          <div class="swot-cell swot-o">
+            <div class="swot-label">Oportunidades — externo positivo</div>
+            <div class="swot-text">Reposicionamento regional (RJ e SP foco)<br>RS reverberando popularidade<br>Plataforma de audiência pública<br>Prospecção: Agronegócio<br>Prospecção: Construção Civil<br>Prospecção: Energia Limpa<br>Criar pacotes de produtos e serviços</div>
+          </div>
+          <div class="swot-cell swot-t">
+            <div class="swot-label">Ameaças — externo negativo</div>
+            <div class="swot-text">Clientes "eu sei fazer"<br>Mau planejamento / briefing do cliente<br>Cenário econômico do segmento de eventos<br>Pequenos produtores baratos<br>Logística com matriz no RS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ARQUÉTIPOS ── -->
+      <div class="page" id="page-arquetipos">
+        <div class="page-title">Arquétipos da marca</div>
+        <div class="page-sub">Personalidade e identidade psicológica da marca</div>
+
+        <div class="arch-row">
+          <div class="arch-card">
+            <div class="arch-card-name">Sábio — arquétipo principal</div>
+            <div class="arch-card-desc">Conhecimento · Verdade · Análise. Busca a verdade e compartilha conhecimento. Especialista, analítico e confiável. Ajuda as pessoas a entenderem o mundo com inteligência e profundidade.</div>
+            <div class="arch-card-ref">Referências: Google · TED · BBC</div>
+          </div>
+          <div class="arch-card">
+            <div class="arch-card-name">Cara Comum — arquétipo principal</div>
+            <div class="arch-card-desc">Pertencimento · Empatia · Igualdade. Conecta-se a todos sem distinção. Acessível, genuíno e faz as pessoas sentirem que pertencem. Sem pretensões, próximo da realidade do público.</div>
+            <div class="arch-card-ref">Referências: IKEA · Levi's · eBay</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Como aplicar esses arquétipos na comunicação</div>
+          <div class="grid-2">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--text1);margin-bottom:6px">Sábio na prática</div>
+              <div class="tags mt4">
+                <span class="tag">Cases e estudos de caso</span>
+                <span class="tag">Dados e resultados</span>
+                <span class="tag">Tutoriais técnicos</span>
+                <span class="tag">Webinars e entrevistas</span>
+                <span class="tag">Posts educativos</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--text1);margin-bottom:6px">Cara Comum na prática</div>
+              <div class="tags mt4">
+                <span class="tag">Bastidores de eventos</span>
+                <span class="tag">Depoimentos de equipe</span>
+                <span class="tag">Humanização da marca</span>
+                <span class="tag">Linguagem acessível</span>
+                <span class="tag">Celebrações com cliente</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CANAIS ── -->
+      <div class="page" id="page-canais">
+        <div class="page-title">Canais de comunicação</div>
+        <div class="page-sub">Status, objetivos e frequência por canal</div>
+
+        <div class="card">
+          <div class="card-title">Canais ativos</div>
+          <div class="channel-row">
+            <div class="channel-name">Instagram</div>
+            <div class="channel-info">Seguidores e awareness — reels, posts estáticos e stories</div>
+            <div class="channel-freq">22r · 8p · 5s/dia</div>
+            <span class="badge badge-green">Ativo</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">Blog</div>
+            <div class="channel-info">SEO e autoridade de conteúdo</div>
+            <div class="channel-freq">8 posts/mês</div>
+            <span class="badge badge-green">Ativo</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Canais planejados</div>
+          <div class="channel-row">
+            <div class="channel-name">LinkedIn</div>
+            <div class="channel-info">Autoridade e prospecção B2B</div>
+            <div class="channel-freq">Semanal</div>
+            <span class="badge badge-amber">Planejado</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">YouTube</div>
+            <div class="channel-info">Entrevistas e conteúdo longo</div>
+            <div class="channel-freq">A definir</div>
+            <span class="badge badge-amber">Planejado</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">WhatsApp / CRM</div>
+            <div class="channel-info">Relacionamento e nurturing de leads</div>
+            <div class="channel-freq">—</div>
+            <span class="badge badge-muted">Inativo</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">E-mail marketing</div>
+            <div class="channel-info">Base de leads e clientes ativos</div>
+            <div class="channel-freq">—</div>
+            <span class="badge badge-muted">Inativo</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Stakeholders e segmentos-alvo</div>
+          <div class="channel-row">
+            <div class="channel-name">Energia, Gás, Saneamento</div>
+            <div class="channel-info">Decisor: Cons. Ambiental ou Diretor</div>
+            <span class="badge badge-gold">Foco</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">Consultorias Ambientais</div>
+            <div class="channel-info">Decisor: Diretor</div>
+            <span class="badge badge-gold">Foco</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">Marketing e Agências</div>
+            <div class="channel-info">Decisor: Diretor Comercial e Marketing</div>
+            <span class="badge badge-green">Ativo</span>
+          </div>
+          <div class="channel-row">
+            <div class="channel-name">Varejo</div>
+            <div class="channel-info">Decisor: Dep. Comunicação</div>
+            <span class="badge badge-muted">Explorar</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONTEÚDO ── -->
+      <div class="page" id="page-conteudo">
+        <div class="page-title">Gerador de conteúdo</div>
+        <div class="page-sub">Crie copies e peças alinhadas ao tom e arquétipos da marca</div>
+
+        <div class="card">
+          <div class="gen-selectors">
+            <div class="selector-group">
+              <div class="selector-label">Canal</div>
+              <div class="selector-btns" id="sel-canal">
+                <button class="sel-btn active" data-v="Instagram">Instagram</button>
+                <button class="sel-btn" data-v="LinkedIn">LinkedIn</button>
+                <button class="sel-btn" data-v="Blog">Blog</button>
+                <button class="sel-btn" data-v="WhatsApp">WhatsApp</button>
+              </div>
+            </div>
+            <div class="selector-group">
+              <div class="selector-label">Formato</div>
+              <div class="selector-btns" id="sel-formato">
+                <button class="sel-btn active" data-v="Reel">Reel</button>
+                <button class="sel-btn" data-v="Post estático">Post</button>
+                <button class="sel-btn" data-v="Story">Story</button>
+                <button class="sel-btn" data-v="Carrossel">Carrossel</button>
+              </div>
+            </div>
+            <div class="selector-group">
+              <div class="selector-label">Objetivo</div>
+              <div class="selector-btns" id="sel-obj">
+                <button class="sel-btn active" data-v="awareness">Awareness</button>
+                <button class="sel-btn" data-v="engajamento">Engajamento</button>
+                <button class="sel-btn" data-v="conversão">Conversão</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gen-input-row">
+            <input class="gen-input" id="tema-input" placeholder="Descreva o tema ou contexto do conteúdo..." onkeydown="if(event.key==='Enter')gerarConteudo()">
+            <button class="btn-gold" onclick="gerarConteudo()">Gerar conteúdo</button>
+          </div>
+
+          <div class="gen-output placeholder" id="gen-output">Selecione canal, formato e objetivo. Depois informe o tema e clique em "Gerar conteúdo".</div>
+
+          <div class="gen-actions" id="gen-actions" style="display:none">
+            <button class="btn-outline" onclick="copiarConteudo()">Copiar texto</button>
+            <button class="btn-outline" onclick="gerarVariacao()">Gerar variação</button>
+            <button class="btn-outline" onclick="gerarHashtags()">Sugerir hashtags</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CALENDÁRIO ── -->
+      <div class="page" id="page-calendario">
+        <div class="page-title">Calendário editorial</div>
+        <div class="page-sub">Abril 2026 — publicações planejadas por canal</div>
+
+        <div class="card">
+          <div class="cal-legend">
+            <div class="cal-legend-item"><div class="cal-dot inst" style="width:8px;height:8px"></div> Instagram</div>
+            <div class="cal-legend-item"><div class="cal-dot li" style="width:8px;height:8px"></div> LinkedIn</div>
+            <div class="cal-legend-item"><div class="cal-dot blog" style="width:8px;height:8px"></div> Blog</div>
+          </div>
+          <div class="cal-header">
+            <div class="cal-day-label">Seg</div>
+            <div class="cal-day-label">Ter</div>
+            <div class="cal-day-label">Qua</div>
+            <div class="cal-day-label">Qui</div>
+            <div class="cal-day-label">Sex</div>
+            <div class="cal-day-label">Sáb</div>
+            <div class="cal-day-label">Dom</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-detail" id="cal-detail"></div>
+        </div>
+      </div>
+
+      <!-- ── TODO ── -->
+      <div class="page" id="page-todo">
+        <div class="page-title">To Do — problemas identificados</div>
+        <div class="page-sub">9 desafios mapeados com prioridade e status</div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-title" style="color:var(--red)">Posicionamento &amp; Marca</div>
+          <div id="todo-pos"></div>
+        </div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-title" style="color:var(--blue)">Comunicação &amp; Conteúdo</div>
+          <div id="todo-com"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color:var(--amber)">Operacional &amp; Processos</div>
+          <div id="todo-ops"></div>
+        </div>
+      </div>
+
+      <!-- ── OKR ── -->
+      <div class="page" id="page-okr">
+        <div class="page-title">OKRs — objetivos e tarefas</div>
+        <div class="page-sub">Clique nas tarefas para marcar como concluídas</div>
+
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="stat-card"><div class="stat-label">Objetivos</div><div class="stat-value">3</div></div>
+          <div class="stat-card"><div class="stat-label">Concluídas</div><div class="stat-value" id="okr-done-count">0</div></div>
+          <div class="stat-card"><div class="stat-label">Progresso</div><div class="stat-value" id="okr-pct">0%</div></div>
+        </div>
+        <div class="card" id="okr-card"></div>
+      </div>
+
+      <!-- ── AGENTE ── -->
+      <div class="page" id="page-agente">
+        <div class="page-title">Agente de marca IA</div>
+        <div class="page-sub">Consultas estratégicas com contexto completo da marca</div>
+
+        <div class="card">
+          <div class="card-title">Atalhos rápidos</div>
+          <div class="quick-btns">
+            <button class="quick-btn" onclick="askAgent('Qual canal devo priorizar essa semana com base nos dados da marca?')">Priorizar canal</button>
+            <button class="quick-btn" onclick="askAgent('Faça um diagnóstico dos problemas mais urgentes da marca e indique o próximo passo para cada um')">Diagnóstico urgente</button>
+            <button class="quick-btn" onclick="askAgent('Crie uma copy de Instagram (reel) para a marca. Tema: bastidores de evento.')">Copy Instagram</button>
+            <button class="quick-btn" onclick="askAgent('Sugira 5 pautas para o blog esse mês alinhadas ao SEO e ao posicionamento da marca')">Pauta blog</button>
+            <button class="quick-btn" onclick="askAgent('Como a marca deve responder a críticas ou reclamações públicas?')">Gestão de crise</button>
+            <button class="quick-btn" onclick="askAgent('Quais segmentos de mercado têm maior potencial para prospectar agora?')">Prospecção</button>
+            <button class="quick-btn" onclick="askAgent('Monte um pitch de vendas curto para a DropReal abordando uma empresa de Agronegócio')">Pitch de vendas</button>
+          </div>
+          <div class="chat-window" id="chat-window"></div>
+          <div class="chat-input-row">
+            <input class="gen-input" id="chat-input" placeholder="Faça uma pergunta estratégica sobre a marca..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="btn-gold" onclick="sendChat()">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ─── BRAND CONTEXT ───────────────────────────────────────────────
+const BRAND_CTX = `Você é o agente de inteligência de marca da DropReal — empresa de produção de eventos e comunicação corporativa, com praça em SP, RJ e RS.
+
+PROPÓSITO (GOLDEN CIRCLE):
+- Por quê: Levar tranquilidade na execução de eventos e ações para marcas.
+- Como: Criação, planejamento e execução de eventos de ponta a ponta.
+- O quê: Entregamos experiência completa de ponta a ponta.
+
+ARQUÉTIPOS: Sábio + Cara Comum
+TOM: 3ª pessoa (A UP Time), humanizado, trata o público de "você", formalidade 2/5
+ASSINATURA: A UP Time
+
+BENEFÍCIOS EMOCIONAIS: Confiança, Segurança, Tranquilidade, Robustez, Parceria além do Job
+BENEFÍCIOS FUNCIONAIS: Expertise, Capilaridade, Credibilidade, Entrega com excelência, Atendimento consultivo, Atende grandes marcas nacionais
+
+CANAIS ATIVOS:
+- Instagram: 22 reels/mês, 8 posts estáticos/mês, 5 stories/dia — objetivo: seguidores e awareness
+- Blog: 8 posts SEO/mês
+
+CANAIS PLANEJADOS: LinkedIn (B2B semanal), YouTube (entrevistas)
+
+SWOT:
+- Forças: comprometimento, expertise, atende grandes marcas nacionais, capilaridade, processos bem definidos
+- Fraquezas: sem postura corporativa, sem fee recorrente, equipe por job, sem fluxo financeiro previsível
+- Oportunidades: reposicionamento SP/RJ, Agronegócio, Construção Civil, Energia Limpa, pacotes de serviços
+- Ameaças: clientes "eu sei fazer", produtores baratos, cenário econômico de eventos, logística com matriz no RS
+
+PROBLEMAS CRÍTICOS (TO DO):
+1. Falta de postura corporativa percebida — Alta — Não iniciado
+2. Ausência de fee mensal recorrente — Alta — Não iniciado
+3. Reposicionamento regional não executado — Média — Não iniciado
+4. Sem plano de conteúdo estruturado por canal — Alta — Não iniciado
+5. Baixa frequência e inconsistência nas redes — Média — Em andamento
+6. Tom não padronizado entre canais — Média — Não iniciado
+7. Equipe por job sem fixação — Alta — Não iniciado
+8. Sem fluxo financeiro previsível — Alta — Não iniciado
+9. Sem apresentação comercial atualizada — Média — Não iniciado
+
+REGRAS DE RESPOSTA:
+- Seja direto, operacional e estratégico
+- Máximo 3 parágrafos objetivos
+- Estrutura: diagnóstico → recomendação → próximo passo concreto
+- Para conteúdo: forneça canal, formato, objetivo e copy pronta para usar
+- Nunca use jargão desnecessário`;
+
+// ─── NAVIGATION ──────────────────────────────────────────────────
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('active');
+  document.getElementById('content').scrollTop = 0;
+}
+
+// ─── CONTENT GENERATOR (static, no API) ─────────────────────────
+let selCanal = 'Instagram', selFormato = 'Reel', selObj = 'awareness', lastContent = '';
+
+function setupSelectors(groupId) {
+  document.querySelectorAll('#' + groupId + ' .sel-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('#' + groupId + ' .sel-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      if (groupId === 'sel-canal') selCanal = this.dataset.v;
+      if (groupId === 'sel-formato') selFormato = this.dataset.v;
+      if (groupId === 'sel-obj') selObj = this.dataset.v;
+    });
+  });
+}
+
+// Biblioteca de conteúdo pré-gerado por combinação canal + formato
+const contentLibrary = {
+  'Instagram|Reel|awareness': `COPY:
+A UP Time esteve presente em mais um grande evento corporativo — e a entrega foi exatamente o que o cliente precisava: tranquilidade do começo ao fim.
+
+Quando você conta com quem já executou para as maiores marcas do Brasil, cada detalhe está no lugar certo.
+
+📍 SP · RJ · RS
+
+OBJETIVO: Gerar awareness e reforçar autoridade de execução.
+HASHTAGS: #eventos #eventoscorporativos #producaodeeventos #uptime #experiencia`,
+
+  'Instagram|Post estático|awareness': `COPY:
+Confiança não se promete. Se entrega.
+
+A UP Time leva tranquilidade para cada evento — do planejamento à execução ponta a ponta.
+
+OBJETIVO: Reforçar posicionamento emocional da marca.
+HASHTAGS: #uptime #eventos #confiança #producaodeeventos #corporativo`,
+
+  'Instagram|Story|engajamento': `COPY:
+[Enquete] O que mais preocupa você no planejamento de um evento?
+👉 Logística e fornecedores
+👉 Equipe de execução
+
+[Resposta] A UP Time resolve os dois. Fale com a gente. 👇
+
+OBJETIVO: Engajar audiência e gerar leads direto pelo story.
+HASHTAGS: não aplicável (story)`,
+
+  'Instagram|Carrossel|engajamento': `COPY:
+Slide 1: 5 erros que arruínam eventos corporativos
+Slide 2: Falta de briefing detalhado com o cliente
+Slide 3: Fornecedores sem histórico comprovado
+Slide 4: Equipe sem experiência em grandes formatos
+Slide 5: Ausência de plano B para imprevistos
+Slide 6: Não ter uma produtora parceira de confiança
+Slide 7: A UP Time elimina todos esses riscos. Fale com a gente.
+
+OBJETIVO: Educação da audiência + geração de interesse comercial.
+HASHTAGS: #eventos #errosemevento #producaodeeventos #uptime`,
+
+  'LinkedIn|Post estático|awareness': `COPY:
+Executar um evento corporativo para uma grande marca nacional não é sobre palco e decoração.
+
+É sobre processos, pessoas e a capacidade de entregar tranquilidade ao cliente — mesmo quando tudo ao redor está acelerado.
+
+A UP Time opera dessa forma há anos. E é por isso que as maiores marcas continuam ligando.
+
+#eventoscorporativos #producaodeeventos #B2B #marketing`,
+
+  'LinkedIn|Post estático|conversão': `COPY:
+Se a sua empresa tem um evento corporativo no horizonte — lançamento, convenção, ação de relacionamento — e você precisa de um parceiro que assume do briefing à entrega:
+
+A UP Time atua em SP, RJ e RS com expertise comprovada em grandes marcas nacionais.
+
+Vamos conversar? Deixe seu contato nos comentários ou envie uma mensagem direta.
+
+OBJETIVO: Conversão direta — geração de leads B2B.
+HASHTAGS: #eventos #parceria #producaodeeventos #uptime`,
+
+  'Blog|Reel|awareness': `COPY (introdução de post):
+Planejamento de eventos corporativos: o guia completo para 2026
+
+Organizar um evento corporativo vai muito além de escolher o espaço e contratar um buffet. Envolve processos, fornecedores, equipe, logística e, acima de tudo, a capacidade de entregar uma experiência que o cliente vai lembrar.
+
+Neste guia, a UP Time compartilha os principais pontos que fazem a diferença entre um evento mediano e uma experiência de ponta a ponta.
+
+OBJETIVO: SEO + autoridade de conteúdo para atrair tráfego orgânico.
+HASHTAGS: não aplicável (blog)`,
+
+  'WhatsApp|Story|conversão': `COPY:
+Oi! Aqui é a UP Time 👋
+
+Você tem um evento corporativo no radar para os próximos meses?
+
+A gente faz do planejamento à execução — em SP, RJ e RS.
+
+Responda essa mensagem e a gente te conta como funciona. Sem compromisso.
+
+OBJETIVO: Abertura de conversa comercial direta com lead quente.
+HASHTAGS: não aplicável (WhatsApp)`
+};
+
+function gerarConteudo() {
+  const tema = document.getElementById('tema-input').value.trim();
+  const out = document.getElementById('gen-output');
+  const acts = document.getElementById('gen-actions');
+
+  const key = `${selCanal}|${selFormato}|${selObj}`;
+  let content = contentLibrary[key];
+
+  if (!content) {
+    // Fallback genérico
+    content = `COPY (${selCanal} · ${selFormato} · ${selObj}):
+Este é um modelo base para ${selCanal}. A UP Time entrega tranquilidade em cada etapa — do planejamento à execução de eventos e ações para marcas.
+
+Personalize com o tema: "${tema || 'informe o tema acima'}"
+
+OBJETIVO: ${selObj.charAt(0).toUpperCase() + selObj.slice(1)} no canal ${selCanal}.
+HASHTAGS: #uptime #eventos #producaodeeventos #corporativo`;
+  } else if (tema) {
+    content = content + `
+
+───
+Tema informado: "${tema}" — adapte a copy acima para este contexto.`;
+  }
+
+  lastContent = content;
+  out.className = 'gen-output';
+  out.textContent = content;
+  acts.style.display = 'flex';
+}
+
+function gerarVariacao() {
+  if (!lastContent) return;
+  const out = document.getElementById('gen-output');
+  const variations = [
+    'Versão mais direta e objetiva:
+
+',
+    'Versão com foco no benefício emocional:
+
+',
+    'Versão com chamada para ação mais forte:
+
+'
+  ];
+  const prefix = variations[Math.floor(Math.random() * variations.length)];
+  // Shuffle lines slightly for variation feel
+  const lines = lastContent.split('
+');
+  out.textContent = prefix + lines.join('
+');
+}
+
+function gerarHashtags() {
+  const hashtagSets = {
+    'Instagram': '#eventos #producaodeeventos #eventoscorporativos #uptime #experiencia #marketing #agencia #SP #RJ #branding',
+    'LinkedIn': '#eventoscorporativos #producaodeeventos #B2B #marketing #parceria #uptime #experiencia #negócios',
+    'Blog': 'Hashtags não são aplicáveis para blog. Use palavras-chave no título e subtítulos para SEO.',
+    'WhatsApp': 'Hashtags não são aplicáveis para WhatsApp.'
+  };
+  const out = document.getElementById('gen-output');
+  out.textContent = lastContent + '
+
+─── HASHTAGS SUGERIDAS (' + selCanal + ') ───
+' + (hashtagSets[selCanal] || '#eventos #uptime #producaodeeventos');
+}
+
+function copiarConteudo() {
+  if (!lastContent) return;
+  navigator.clipboard.writeText(lastContent).then(() => {
+    const btn = document.querySelector('#gen-actions .btn-outline');
+    btn.textContent = 'Copiado!';
+    setTimeout(() => btn.textContent = 'Copiar texto', 1500);
+  }).catch(() => {});
+}
+
+// ─── CALENDAR ────────────────────────────────────────────────────
+const calData = {
+  '2026-04-01': { channels: ['inst'], label: 'Reel: bastidores de evento' },
+  '2026-04-02': { channels: ['li'], label: 'LinkedIn: post de autoridade B2B' },
+  '2026-04-03': { channels: ['inst','blog'], label: 'Reel + Blog: tendências de eventos 2026' },
+  '2026-04-06': { channels: ['inst'], label: 'Reel: dica rápida para organizadores' },
+  '2026-04-07': { channels: ['li'], label: 'LinkedIn: case de cliente' },
+  '2026-04-08': { channels: ['inst'], label: 'Post estático: benefício emocional da marca' },
+  '2026-04-09': { channels: ['blog'], label: 'Blog: guia completo de planejamento de eventos' },
+  '2026-04-10': { channels: ['inst','li'], label: 'Reel + LinkedIn: checklist pré-evento' },
+  '2026-04-13': { channels: ['inst'], label: 'Story: pesquisa com a audiência' },
+  '2026-04-14': { channels: ['inst','li'], label: 'Reel + LinkedIn: bastidores da equipe' },
+  '2026-04-15': { channels: ['inst','blog'], label: 'Reel + Blog: guia de fornecedores confiáveis' },
+  '2026-04-16': { channels: ['inst'], label: 'Post estático: depoimento de cliente' },
+  '2026-04-17': { channels: ['li'], label: 'LinkedIn: tendências de eventos corporativos' },
+  '2026-04-20': { channels: ['inst','blog'], label: 'Reel + Blog: checklist de evento perfeito' },
+  '2026-04-21': { channels: ['inst'], label: 'Reel: making of de um projeto entregue' },
+  '2026-04-22': { channels: ['li'], label: 'LinkedIn: mercado de eventos em SP e RJ' },
+  '2026-04-23': { channels: ['inst'], label: 'Post estático: valores da marca' },
+  '2026-04-24': { channels: ['inst','blog'], label: 'Reel + Blog: pós-evento — o que fazer' },
+  '2026-04-27': { channels: ['li'], label: 'LinkedIn: prospecção agronegócio e civil' },
+  '2026-04-28': { channels: ['inst'], label: 'Reel: processo de trabalho da equipe' },
+  '2026-04-29': { channels: ['inst','blog'], label: 'Reel + Blog: trends e novidades de abril' },
+  '2026-04-30': { channels: ['li'], label: 'LinkedIn: wrap-up do mês' }
+};
+
+function buildCalendar() {
+  const grid = document.getElementById('cal-grid');
+  const firstDow = new Date(2026, 3, 1).getDay();
+  const offset = (firstDow + 6) % 7;
+  let html = '';
+  for (let i = 0; i < offset; i++) html += '<div></div>';
+  for (let d = 1; d <= 30; d++) {
+    const key = `2026-04-${String(d).padStart(2,'0')}`;
+    const entry = calData[key];
+    const isToday = d === 14;
+    html += `<div class="cal-day${isToday?' today':''}${entry?' has-content':''}" onclick="showCalDay('${key}',${d})">
+      <div class="cal-day-num">${d}</div>
+      <div class="cal-dots">${entry ? entry.channels.map(c=>`<div class="cal-dot ${c}"></div>`).join('') : ''}</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function showCalDay(key, d) {
+  const det = document.getElementById('cal-detail');
+  const entry = calData[key];
+  if (!entry) { det.classList.remove('show'); return; }
+  const map = { inst: 'Instagram', li: 'LinkedIn', blog: 'Blog' };
+  det.classList.add('show');
+  det.innerHTML = `<div class="cal-detail-date">04/${String(d).padStart(2,'0')} — ${entry.channels.map(c=>map[c]).join(' + ')}</div><div>${entry.label}</div>`;
+}
+
+// ─── TO DO ───────────────────────────────────────────────────────
+const todos = {
+  pos: [
+    { n:'01', t:'Falta de postura corporativa percebida pelo mercado', a:'Posicionamento', p:'hi', s:'r' },
+    { n:'02', t:'Ausência de recorrência de fee mensal com clientes', a:'Comercial', p:'hi', s:'r' },
+    { n:'03', t:'Reposicionamento regional ainda não executado', a:'Posicionamento', p:'md', s:'r' }
+  ],
+  com: [
+    { n:'04', t:'Sem plano de conteúdo estruturado por canal', a:'Conteúdo', p:'hi', s:'r' },
+    { n:'05', t:'Baixa frequência e inconsistência nas redes sociais', a:'Conteúdo', p:'md', s:'y' },
+    { n:'06', t:'Tom de comunicação não padronizado entre canais', a:'Marca', p:'md', s:'r' }
+  ],
+  ops: [
+    { n:'07', t:'Equipe operacional contratada por job, sem fixação', a:'RH', p:'hi', s:'r' },
+    { n:'08', t:'Falta de fluxo financeiro previsível', a:'Financeiro', p:'hi', s:'r' },
+    { n:'09', t:'Ausência de apresentação comercial atualizada', a:'Comercial', p:'md', s:'r' }
+  ]
+};
+
+const statusMap = { r: ['Não iniciado','red'], y: ['Em andamento','amber'], g: ['Concluído','green'] };
+
+function buildTodos() {
+  ['pos','com','ops'].forEach(cat => {
+    document.getElementById('todo-' + cat).innerHTML = todos[cat].map(item => {
+      const [slbl, scls] = statusMap[item.s];
+      return `<div class="todo-item">
+        <div class="todo-num mono">${item.n}</div>
+        <div class="todo-body">
+          <div class="todo-title">${item.t}</div>
+          <div class="todo-area">${item.a}</div>
+        </div>
+        <div class="todo-actions">
+          <span class="badge badge-${item.p==='hi'?'red':'amber'}">${item.p==='hi'?'Alta':'Média'}</span>
+          <span class="badge badge-${scls}">${slbl}</span>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ─── OKR ─────────────────────────────────────────────────────────
+const okrs = [
+  { label: 'OBJ 1 — Identidade e Posicionamento', tasks: [
+    'Finalizar Guia de Comunicação com cliente',
+    'Definir arquétipos e tom definitivos',
+    'Criar manual visual (identidade digital)',
+    'Validar propósito e Golden Circle com o cliente'
+  ]},
+  { label: 'OBJ 2 — Conteúdo e Presença Digital', tasks: [
+    'Mapear canais ativos e definir objetivo por canal',
+    'Criar calendário editorial — 90 dias',
+    'Produzir primeiros 10 reels + 8 posts estáticos',
+    'Configurar métricas e dashboard de acompanhamento'
+  ]},
+  { label: 'OBJ 3 — Comercial e Operação Interna', tasks: [
+    'Criar pitch deck comercial atualizado',
+    'Definir modelo de fee mensal e pacotes de serviço',
+    'Mapear e qualificar lista de prospects (Agronegócio/Civil)'
+  ]}
+];
+
+let taskState = okrs.map(o => o.tasks.map(() => false));
+
+function calcOkrPct(idx) {
+  const done = taskState[idx].filter(Boolean).length;
+  return taskState[idx].length ? Math.round(done / taskState[idx].length * 100) : 0;
+}
+
+function buildOKRs() {
+  const allTasks = taskState.flat();
+  const doneCount = allTasks.filter(Boolean).length;
+  const totalPct = allTasks.length ? Math.round(doneCount / allTasks.length * 100) : 0;
+
+  document.getElementById('okr-done-count').textContent = doneCount;
+  document.getElementById('okr-pct').textContent = totalPct + '%';
+  document.getElementById('s-pct').textContent = totalPct + '%';
+  document.getElementById('s-abertas').textContent = allTasks.length - doneCount;
+
+  document.getElementById('okr-card').innerHTML = okrs.map((obj, oi) => {
+    const pct = calcOkrPct(oi);
+    return `<div class="progress-wrap" style="margin-bottom:18px">
+      <div class="progress-header">
+        <div class="progress-label">${obj.label}</div>
+        <div class="progress-pct">${pct}%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="checklist">
+        ${obj.tasks.map((t, ti) => `
+          <div class="check-item" onclick="toggleTask(${oi},${ti})">
+            <div class="checkbox ${taskState[oi][ti] ? 'checked' : ''}"></div>
+            <span class="check-text ${taskState[oi][ti] ? 'done' : ''}">${t}</span>
+          </div>`).join('')}
+      </div>
+      ${oi < okrs.length-1 ? '<div class="divider" style="margin-top:14px"></div>' : ''}
+    </div>`;
+  }).join('');
+
+  buildHomeBars();
+}
+
+function toggleTask(oi, ti) {
+  taskState[oi][ti] = !taskState[oi][ti];
+  buildOKRs();
+}
+
+function buildHomeBars() {
+  document.getElementById('home-bars').innerHTML = okrs.map((obj, oi) => {
+    const pct = calcOkrPct(oi);
+    return `<div class="progress-wrap">
+      <div class="progress-header">
+        <div class="progress-label">${obj.label}</div>
+        <div class="progress-pct">${pct}%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ─── AGENT (static responses) ────────────────────────────────────
+const agentResponses = {
+  'canal': `Diagnóstico: com 2 canais ativos (Instagram e Blog), a prioridade imediata é o Instagram — ele tem frequência planejada (22 reels + 8 posts/mês) mas ainda sem consistência real.
+
+Recomendação: antes de ativar LinkedIn, consolide a operação do Instagram. Defina um calendário fixo para as próximas 4 semanas e produza um lote de 8 reels de uma vez.
+
+Próximo passo: agende um bloco de 1 dia para gravação em lote e use o calendário editorial desta plataforma como guia.`,
+  'diagnostico': `Diagnóstico: os 3 problemas mais urgentes são: (1) ausência de postura corporativa percebida — prejudica a prospecção ativa; (2) sem fee recorrente — gera instabilidade financeira; (3) sem plano de conteúdo por canal — impede a marca de construir autoridade.
+
+Recomendação: trate os 3 como um pacote único. Postura corporativa se resolve com identidade visual consistente + LinkedIn ativo. Fee recorrente exige um modelo de retainer a ser apresentado já no próximo pitch.
+
+Próximo passo: finalize o Guia de Comunicação e use-o como base para o pitch deck. Esses dois entregáveis resolvem os 3 problemas de uma vez.`,
+  'copy': `COPY (Instagram · Reel · Awareness):
+A UP Time esteve presente em mais um grande evento corporativo — e a entrega foi exatamente o que o cliente precisava: tranquilidade do começo ao fim.
+
+Quando você conta com quem já executou para as maiores marcas do Brasil, cada detalhe está no lugar certo.
+
+📍 SP · RJ · RS
+
+OBJETIVO: Gerar awareness e reforçar autoridade de execução.
+HASHTAGS: #eventos #eventoscorporativos #producaodeeventos #uptime #experiencia`,
+  'blog': `5 pautas para o blog este mês:
+
+1. "Como escolher uma produtora de eventos corporativos: 7 critérios que importam" — SEO alto, topo de funil
+2. "Checklist completo para eventos de lançamento de produto" — conversão, fundo de funil
+3. "Bastidores: como a UP Time executou [evento X]" — autoridade + prova social
+4. "Eventos corporativos em SP vs RJ: diferenças que você precisa conhecer" — posicionamento regional
+5. "Por que ter uma produtora parceira reduz custo e risco no evento" — objeção comercial
+
+Próximo passo: priorize pauta 1 e 5 — maior volume de busca e impacto direto na conversão comercial.`,
+  'crise': `Diagnóstico: a marca ainda não tem protocolo público de gestão de crise — o que é um risco dado o volume de eventos e fornecedores envolvidos.
+
+Recomendação: adote a estrutura ACR — Acolhe, Corrige, Resolve. Acolha publicamente a crítica sem defensividade, corrija o problema off-line com o cliente, e resolva com uma ação concreta. Nunca ignore ou delete comentários negativos.
+
+Próximo passo: crie um documento interno com respostas-padrão para 5 situações críticas comuns (atraso, fornecedor, qualidade, custo, comunicação). Isso protege o tom da marca em situações de pressão.`,
+  'prospeccao': `Diagnóstico: os segmentos mais estratégicos no momento são Agronegócio, Construção Civil e Energia Limpa — todos com alta demanda por eventos corporativos e baixa concorrência especializada.
+
+Recomendação: para Agronegócio, o timing é agora — temporada de feiras e convenções. Entre em contato com associações setoriais (CNA, Abag) e ofereça um case de evento similar como abertura de conversa.
+
+Próximo passo: monte uma lista de 20 prospects por segmento, qualifique pelo critério "tem evento recorrente anual" e aborde com o pitch deck atualizado (OBJ 3 do OKR).`,
+  'pitch': `PITCH RÁPIDO — Agronegócio:
+
+"A UP Time organiza eventos corporativos de ponta a ponta para empresas que não podem se dar ao luxo de improvisar.
+
+Já executamos ações para grandes marcas nacionais — de convenções a lançamentos — com capilaridade em SP, RJ e RS.
+
+Se você tem uma convenção, dia de campo ou evento de relacionamento no calendário, a gente garante que a execução seja à altura da sua marca.
+
+Postso enviar 3 cases do setor para você avaliar?"
+
+Próximo passo: adapte os cases mencionados para o segmento do prospect antes de enviar.`
+};
+
+function getChatResponse(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('canal') || m.includes('priorizar')) return agentResponses['canal'];
+  if (m.includes('diagnos') || m.includes('urgente') || m.includes('problema')) return agentResponses['diagnostico'];
+  if (m.includes('copy') || m.includes('instagram') || m.includes('conteúdo') || m.includes('reel')) return agentResponses['copy'];
+  if (m.includes('blog') || m.includes('pauta')) return agentResponses['blog'];
+  if (m.includes('crise') || m.includes('crítica') || m.includes('reclamação')) return agentResponses['crise'];
+  if (m.includes('prospect') || m.includes('segmento') || m.includes('mercado')) return agentResponses['prospeccao'];
+  if (m.includes('pitch') || m.includes('venda') || m.includes('agro')) return agentResponses['pitch'];
+  return `Com base no posicionamento da DropReal (arquétipos Sábio + Cara Comum, tom humanizado, praça SP/RJ/RS), aqui está minha análise:
+
+A marca tem forças claras — expertise, credibilidade e capilaridade — mas precisa urgentemente resolver a ausência de postura corporativa e fee recorrente antes de qualquer expansão de canais.
+
+Próximo passo concreto: use os atalhos acima para perguntas específicas sobre canal, diagnóstico, copy, pauta ou prospecção.`;
+}
+
+const chatHistory = [];
+
+function addBubble(role, text) {
+  const win = document.getElementById('chat-window');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.innerHTML = `<div class="chat-sender">${role === 'bot' ? 'Agente DropReal' : 'Você'}</div>
+    <div class="chat-bubble">${text.replace(/
+/g, '<br>')}</div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if (!val) return;
+  input.value = '';
+  addBubble('user', val);
+  setTimeout(() => {
+    addBubble('bot', getChatResponse(val));
+  }, 600);
+}
+
+function askAgent(q) {
+  goPage('agente', document.querySelectorAll('.nav-item')[9]);
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────
+function init() {
+  setupSelectors('sel-canal');
+  setupSelectors('sel-formato');
+  setupSelectors('sel-obj');
+  buildTodos();
+  buildOKRs();
+  buildCalendar();
+  addBubble('bot', 'Sistema iniciado. Tenho acesso ao posicionamento completo, canais, SWOT, arquétipos, To Do e OKRs da DropReal.\n\nComo posso apoiar o time hoje? Use os atalhos acima ou faça uma pergunta.');
+}
+
+init();
+</script>
+</body>
+</html>
